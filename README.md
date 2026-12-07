@@ -1,5 +1,7 @@
 # Welcome to your Expo app 👋
-
+PORT= 3000
+DATABASE_URL =postgresql://neondb_owner:npg_7gzTMmVSBY8c@ep-green-cherry-bjxlbhpf-pooler.c-3.eu-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+JWT_SECRET=secret
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
 ## Get started
