@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import pool from "./config/database";
+import testRoutes from "./routes/rout";
 
 dotenv.config();
 
@@ -13,8 +15,23 @@ app.get("/", (req, res) => {
   res.send("Restaurant App API is running");
 });
 
+app.use("/api", testRoutes);
+
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+const startServer = async () => {
+  try {
+    await pool.query("SELECT NOW()");
+
+    console.log("Connected to Neon database successfully");
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Database connection failed:", error);
+    process.exit(1);
+  }
+};
+
+startServer();
