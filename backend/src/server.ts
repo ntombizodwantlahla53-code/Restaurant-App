@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import pool from "./config/database";
 import testRoutes from "./routes/rout";
 import authRoutes from "./routes/authRoutes";
+import foodRoutes from "./routes/foodRoutes";
 
 dotenv.config();
 
@@ -18,6 +19,7 @@ app.get("/", (req, res) => {
 
 app.use("/api", testRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/food", foodRoutes);
 
 const PORT = process.env.PORT || 5000;
 
