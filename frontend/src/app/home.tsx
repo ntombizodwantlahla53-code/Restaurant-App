@@ -7,24 +7,30 @@ import { fetchHomeData } from "../features/foodSlice";
 
 export default function Home() {
   const dispatch = useDispatch<AppDispatch>();
-  const { categories, foodItems, loading, error } = useSelector(
-    (state: RootState) => state.food
-  );
+  const { categories, foodItems, loading, error } = useSelector((state: RootState) => state.food);
   const { user } = useSelector((state: RootState) => state.auth);
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
+
   useEffect(() => {
     dispatch(fetchHomeData());
   }, [dispatch]);
   const filteredFoodItems = selectedCategory === null
     ? foodItems
-    : foodItems.filter(
-        (item) => item.category_id === selectedCategory
+    : foodItems.filter((item) => item.category_id === selectedCategory
       );
   return (
     <ScrollView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Food Hub</Text>
         <Text style={styles.subtitle}>Discover delicious food</Text>
+        {user && (
+          <Pressable
+            style={styles.profileButton}
+            onPress={() => router.push("/profile")}>
+            <Text style={styles.profileButtonText}>My Profile</Text>
+          </Pressable>
+        )}
+
         {user?.role === "admin" && (
           <Pressable
             style={styles.adminButton}
@@ -44,31 +50,36 @@ export default function Home() {
             ]}
             onPress={() => setSelectedCategory(null)}>
             <Text style={[
-                styles.categoryText,
-                selectedCategory === null && styles.selectedCategoryText
-              ]}>
+              styles.categoryText,
+              selectedCategory === null && styles.selectedCategoryText
+            ]}>
               All
             </Text>
           </Pressable>
           {categories.map((category) => (
-            <Pressable key={category.id}
+            <Pressable
+              key={category.id}
               style={[
                 styles.categoryButton,
                 selectedCategory === category.id && styles.selectedCategory
               ]}
               onPress={() => setSelectedCategory(category.id)}>
               <Text style={[
-                  styles.categoryText,
-                  selectedCategory === category.id &&
-                    styles.selectedCategoryText
-                ]}>
+                styles.categoryText,
+                selectedCategory === category.id &&
+                  styles.selectedCategoryText
+              ]}>
                 {category.name}
               </Text>
             </Pressable>
           ))}
         </ScrollView>
         <Text style={styles.heading}>Our Menu</Text>
-        {loading && <Text style={styles.message}>Loading food items...</Text>}
+
+        {loading && (
+          <Text style={styles.message}>Loading food items...</Text>
+        )}
+
         {error && <Text style={styles.error}>{error}</Text>}
         {!loading && !error && filteredFoodItems.length === 0 && (
           <Text style={styles.message}>No food items available.</Text>
@@ -76,8 +87,7 @@ export default function Home() {
         {filteredFoodItems.map((item) => (
           <View key={item.id} style={styles.foodCard}>
             {item.image_url ? (
-              <Image
-                source={{ uri: item.image_url }}
+              <Image source={{ uri: item.image_url }}
                 style={styles.foodImage}/>
             ) : (
               <View style={styles.imagePlaceholder}>
@@ -90,7 +100,11 @@ export default function Home() {
               <Text style={styles.description}>
                 {item.description || "No description available"}
               </Text>
-              <Text style={styles.categoryName}>{item.category_name}</Text>
+
+              <Text style={styles.categoryName}>
+                {item.category_name}
+              </Text>
+
               <Text style={styles.price}>
                 R {Number(item.price).toFixed(2)}
               </Text>
@@ -120,6 +134,17 @@ const styles = StyleSheet.create({
     color: "#C5C9D6",
     marginTop: 5,
     fontSize: 15
+  },
+  profileButton: {
+    backgroundColor: "#7652C8",
+    padding: 12,
+    borderRadius: 8,
+    alignSelf: "flex-start",
+    marginTop: 18
+  },
+  profileButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "bold"
   },
   adminButton: {
     backgroundColor: "#7652C8",
