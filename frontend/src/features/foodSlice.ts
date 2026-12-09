@@ -1,9 +1,9 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { FoodCategory, FoodItem, FoodState } from "../types/foodTypes";
+import { Food } from "../types/foodTypes";
 
 interface HomeData {
-  categories: FoodCategory[];
-  foodItems: FoodItem[];
+  categories: Food["categories"];
+  foodItems: Food["foodItems"];
 }
 
 export const fetchHomeData = createAsyncThunk<HomeData>(
@@ -29,7 +29,7 @@ export const fetchHomeData = createAsyncThunk<HomeData>(
   }
 );
 
-const initialState: FoodState = {
+const initialState: Food = {
   categories: [],
   foodItems: [],
   loading: false,
