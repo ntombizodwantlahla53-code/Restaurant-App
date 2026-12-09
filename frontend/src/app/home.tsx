@@ -108,6 +108,13 @@ export default function Home() {
               <Text style={styles.price}>
                 R {Number(item.price).toFixed(2)}
               </Text>
+              <Pressable style={styles.viewButton}
+              onPress={() =>
+                router.push({
+                    pathname: "/food-Item",
+                    params: { id: String(item.id) }})}>
+                    <Text style={styles.viewButtonText}>View Item</Text>
+                    </Pressable>
             </View>
           </View>
         ))}
@@ -233,5 +240,16 @@ const styles = StyleSheet.create({
   error: {
     color: "red",
     marginVertical: 15
-  }
+  },
+  viewButton: {
+  backgroundColor: "#7652C8",
+  padding: 12,
+  borderRadius: 8,
+  alignItems: "center",
+  marginTop: 12
+},
+viewButtonText: {
+  color: "#FFFFFF",
+  fontWeight: "bold"
+}
 });
