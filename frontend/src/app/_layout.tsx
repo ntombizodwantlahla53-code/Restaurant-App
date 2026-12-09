@@ -11,6 +11,7 @@ export default function RootLayout() {
         <Stack.Screen name="register" />
         <Stack.Screen name="home" />
         <Stack.Screen name="profile" />
+        <Stack.Screen name="food-item" />
         <Stack.Screen name="admin-menu" />
       </Stack>
     </Provider>
