@@ -1,11 +1,15 @@
 import { useState } from "react";
 import {View,Text,TextInput,Pressable,StyleSheet,Alert} from "react-native";
 import { router } from "expo-router";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../Redux/store";
+import { setUser, setToken } from "../features/authSlice";
+import type { User } from "../types/authTypes";
 
 export default function Login() {
+  const dispatch = useDispatch<AppDispatch>();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const login = async () => {
     if (!email || !password) {
       Alert.alert("Error", "Please enter your email and password");
@@ -27,8 +31,9 @@ export default function Login() {
         Alert.alert("Login Failed", data.message);
         return;
       }
-      Alert.alert("Success", "Login successful");
-      
+      dispatch(setUser(data.user as User));
+      dispatch(setToken(data.token));
+      router.replace("/home");
     } catch (error) {
       Alert.alert("Error", "Could not connect to the server");
     }
