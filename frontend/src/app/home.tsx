@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {View,Text,ScrollView,Image,Pressable,StyleSheet} from "react-native";
+import { router } from "expo-router";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState, AppDispatch } from "../Redux/store";
 import { fetchHomeData } from "../features/foodSlice";
@@ -9,6 +10,7 @@ export default function Home() {
   const { categories, foodItems, loading, error } = useSelector(
     (state: RootState) => state.food
   );
+  const { user } = useSelector((state: RootState) => state.auth);
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   useEffect(() => {
     dispatch(fetchHomeData());
@@ -23,6 +25,13 @@ export default function Home() {
       <View style={styles.header}>
         <Text style={styles.title}>Food Hub</Text>
         <Text style={styles.subtitle}>Discover delicious food</Text>
+        {user?.role === "admin" && (
+          <Pressable
+            style={styles.adminButton}
+            onPress={() => router.push("/admin-menu")}>
+            <Text style={styles.adminButtonText}>Manage Menu</Text>
+          </Pressable>
+        )}
       </View>
 
       <View style={styles.content}>
@@ -34,25 +43,21 @@ export default function Home() {
               selectedCategory === null && styles.selectedCategory
             ]}
             onPress={() => setSelectedCategory(null)}>
-            <Text
-              style={[
+            <Text style={[
                 styles.categoryText,
                 selectedCategory === null && styles.selectedCategoryText
               ]}>
               All
             </Text>
           </Pressable>
-
           {categories.map((category) => (
-            <Pressable
-              key={category.id}
+            <Pressable key={category.id}
               style={[
                 styles.categoryButton,
                 selectedCategory === category.id && styles.selectedCategory
               ]}
               onPress={() => setSelectedCategory(category.id)}>
-              <Text
-                style={[
+              <Text style={[
                   styles.categoryText,
                   selectedCategory === category.id &&
                     styles.selectedCategoryText
@@ -63,12 +68,8 @@ export default function Home() {
           ))}
         </ScrollView>
         <Text style={styles.heading}>Our Menu</Text>
-        {loading && (
-          <Text style={styles.message}>Loading food items...</Text>
-        )}
-        {error && (
-          <Text style={styles.error}>{error}</Text>
-        )}
+        {loading && <Text style={styles.message}>Loading food items...</Text>}
+        {error && <Text style={styles.error}>{error}</Text>}
         {!loading && !error && filteredFoodItems.length === 0 && (
           <Text style={styles.message}>No food items available.</Text>
         )}
@@ -86,15 +87,10 @@ export default function Home() {
 
             <View style={styles.foodDetails}>
               <Text style={styles.foodName}>{item.name}</Text>
-
               <Text style={styles.description}>
                 {item.description || "No description available"}
               </Text>
-
-              <Text style={styles.categoryName}>
-                {item.category_name}
-              </Text>
-
+              <Text style={styles.categoryName}>{item.category_name}</Text>
               <Text style={styles.price}>
                 R {Number(item.price).toFixed(2)}
               </Text>
@@ -124,6 +120,17 @@ const styles = StyleSheet.create({
     color: "#C5C9D6",
     marginTop: 5,
     fontSize: 15
+  },
+  adminButton: {
+    backgroundColor: "#7652C8",
+    padding: 12,
+    borderRadius: 8,
+    alignSelf: "flex-start",
+    marginTop: 18
+  },
+  adminButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "bold"
   },
   content: {
     padding: 20
