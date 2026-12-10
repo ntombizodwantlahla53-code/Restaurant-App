@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import {View,Text,Image,Pressable,ScrollView,StyleSheet,Alert} from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { useSelector } from "react-redux";
-import type { RootState } from "../Redux/store";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState, AppDispatch } from "../Redux/store";
+import {addItemToCart,loadCart} from "../features/cartSlice";
 
 interface FoodOption {
   id: number;
@@ -14,12 +15,16 @@ interface FoodOption {
   available: boolean;
 }
 export default function FoodItem() {
+  const dispatch = useDispatch<AppDispatch>();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const foodItems = useSelector(
-    (state: RootState) => state.food.foodItems
+  const foodItems = useSelector((state: RootState) => state.food.foodItems
   );
-
-  const item = foodItems.find((food) => food.id === Number(id));
+  const token = useSelector(
+    (state: RootState) => state.auth.token
+  );
+  const item = foodItems.find(
+    (food) => food.id === Number(id)
+  );
   const [quantity, setQuantity] = useState(1);
   const [options, setOptions] = useState<FoodOption[]>([]);
   const [selectedSides, setSelectedSides] = useState<number[]>([]);
@@ -27,6 +32,7 @@ export default function FoodItem() {
   const [selectedExtras, setSelectedExtras] = useState<number[]>([]);
   const [selectedIngredients, setSelectedIngredients] = useState<number[]>([]);
   const [loadingOptions, setLoadingOptions] = useState(false);
+  const [addingToCart, setAddingToCart] = useState(false);
   const [optionsError, setOptionsError] = useState("");
 
   useEffect(() => {
@@ -38,8 +44,7 @@ export default function FoodItem() {
         setLoadingOptions(true);
         setOptionsError("");
 
-        const response = await fetch(
-          `http://localhost:3000/api/food/items/${item.id}/options`
+        const response = await fetch( `http://localhost:3000/api/food/items/${item.id}/options`
         );
         if (!response.ok) {
           throw new Error("Could not load food options");
@@ -49,7 +54,11 @@ export default function FoodItem() {
         setOptions(data);
         setSelectedIngredients(
           data
-            .filter((option) => option.option_type === "ingredient")
+            .filter(
+              (option) =>
+                option.option_type === "ingredient" &&
+                option.available
+            )
             .map((option) => option.id)
         );
       } catch (error) {
@@ -72,16 +81,16 @@ export default function FoodItem() {
     );
   }
   const sides = options.filter(
-    (option) => option.option_type === "side"
+    (option) => option.option_type === "side" && option.available
   );
   const drinks = options.filter(
-    (option) => option.option_type === "drink"
+    (option) => option.option_type === "drink" && option.available
   );
   const extras = options.filter(
-    (option) => option.option_type === "extra"
+    (option) => option.option_type === "extra" && option.available
   );
   const ingredients = options.filter(
-    (option) => option.option_type === "ingredient"
+    (option) => option.option_type === "ingredient" && option.available
   );
   const increaseQuantity = () => {
     setQuantity((currentQuantity) => currentQuantity + 1);
@@ -97,7 +106,7 @@ export default function FoodItem() {
         return currentSides.filter((id) => id !== optionId);
       }
       if (currentSides.length >= 2) {
-        Alert.alert("Side limit", "You can select a maximum of two sides");
+        Alert.alert( "Side limit", "You can select a maximum of two sides");
         return currentSides;
       }
       return [...currentSides, optionId];
@@ -133,13 +142,67 @@ export default function FoodItem() {
       (option) =>
         selectedOptionIds.includes(option.id) && !option.included
     )
-    .reduce((total, option) => total + Number(option.price), 0);
+    .reduce(
+      (total, option) => total + Number(option.price),
+      0
+    );
+
   const unitPrice = Number(item.price) + additionalPrice;
   const totalPrice = unitPrice * quantity;
-  const addToCart = () => {
-    Alert.alert( "Cart not available yet", "Your selected options are ready.Cart functionality will be added in the next step"
-    );
+
+  const addToCart = async () => {
+    if (!token) {
+      Alert.alert( "Login required", "Please login before adding food to your cart",
+        [
+          {
+            text: "Login",
+            onPress: () => router.push("/login")
+          },
+          {
+            text: "Cancel",
+            style: "cancel"
+          }
+        ]
+      );
+      return;
+    }
+
+    try {
+      setAddingToCart(true);
+
+      await dispatch(
+        addItemToCart({
+          food_item_id: item.id,
+          quantity,
+          option_ids: selectedOptionIds
+        })
+      ).unwrap();
+
+      await dispatch(loadCart()).unwrap();
+
+      Alert.alert( "Added to Cart", `${item.name} has been added to your cart`,
+        [
+          {
+            text: "Continue Shopping",
+            style: "cancel"
+          },
+          {
+            text: "View Cart",
+            onPress: () => router.push("/cart")
+          }
+        ]
+      );
+    } catch (error) {
+      Alert.alert( "Could not add item",
+        typeof error === "string"
+          ? error
+          : "Something went wrong. Please try again later"
+      );
+    } finally {
+      setAddingToCart(false);
+    }
   };
+
   const renderOption = (
     option: FoodOption,
     selected: boolean,
@@ -148,7 +211,8 @@ export default function FoodItem() {
     <Pressable
       key={option.id}
       style={styles.optionRow}
-      onPress={onPress}>
+      onPress={onPress}
+    >
       <View style={styles.optionInformation}>
         <Text style={styles.optionName}>{option.name}</Text>
         <Text style={styles.optionPrice}>
@@ -270,15 +334,15 @@ export default function FoodItem() {
           Total: R {totalPrice.toFixed(2)}
         </Text>
 
-        <Pressable
-          style={styles.button}
+        <Pressable style={styles.button}
           onPress={addToCart}
-          disabled={loadingOptions || optionsError !== ""}>
-          <Text style={styles.buttonText}>Add to Cart</Text>
+          disabled={loadingOptions || optionsError !== "" || addingToCart}>
+          <Text style={styles.buttonText}>
+            {addingToCart ? "Adding..." : "Add to Cart"}
+          </Text>
         </Pressable>
 
-        <Pressable
-          style={styles.backButton}
+        <Pressable style={styles.backButton}
           onPress={() => router.replace("/home")}>
           <Text style={styles.backText}>Back to Menu</Text>
         </Pressable>
