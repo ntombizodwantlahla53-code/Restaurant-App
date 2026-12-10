@@ -6,6 +6,7 @@ import testRoutes from "./routes/rout";
 import authRoutes from "./routes/authRoutes";
 import foodRoutes from "./routes/foodRoutes";
 import cartRoutes from "./routes/cartRoutes";
+import adminOrderRoutes from "./routes/adminOrderRoutes";
 
 dotenv.config();
 
@@ -19,6 +20,7 @@ app.use("/api", testRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/food", foodRoutes);
 app.use("/api/cart", cartRoutes);
+app.use("/api/admin/orders", adminOrderRoutes);
 const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
