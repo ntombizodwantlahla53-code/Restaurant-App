@@ -9,16 +9,9 @@ const API_URL = "http://localhost:3000/api/food";
 
 export default function AdminMenu() {
   const dispatch = useDispatch<AppDispatch>();
-  const { token, user } = useSelector(
-    (state: RootState) => state.auth
-  );
-  const { categories } = useSelector(
-    (state: RootState) => state.food
-  );
-  const [foodItems, setFoodItems] = useState<
-    RootState["food"]["foodItems"]
-  >([]);
-
+  const { token, user } = useSelector((state: RootState) => state.auth);
+  const { categories } = useSelector((state: RootState) => state.food);
+  const [foodItems, setFoodItems] = useState<RootState["food"]["foodItems"]>([]);
   const [categoryName, setCategoryName] = useState("");
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [foodId, setFoodId] = useState<number | null>(null);
@@ -192,17 +185,20 @@ const saveFoodItem = async () => {
         <Text style={styles.title}>Menu Management</Text>
         <Text style={styles.subtitle}>Manage food categories and items</Text>
 
+       <Pressable style={styles.backButton}
+       onPress={() => router.replace("/home")}>
+        <Text style={styles.backText}>Back to Home</Text>
+        </Pressable>
+        
         <Pressable style={styles.backButton}
-          onPress={() => router.replace("/home")}>
-          <Text style={styles.backText}>Back to Home</Text>
+        onPress={() => router.push("/admin-orders")}>
+          <Text style={styles.backText}>View Order History</Text>
         </Pressable>
       </View>
 
       <View style={styles.content}>
         {!!message && <Text style={styles.message}>{message}</Text>}
-
         <Text style={styles.heading}>Food Categories</Text>
-
         <TextInput style={styles.input}
           placeholder="Category name"
           value={categoryName}
@@ -213,7 +209,6 @@ const saveFoodItem = async () => {
             {categoryId ? "Update Category" : "Add Category"}
           </Text>
         </Pressable>
-
         {categoryId !== null && (
           <Pressable style={styles.cancelButton}
             onPress={() => {
@@ -223,7 +218,6 @@ const saveFoodItem = async () => {
             <Text style={styles.cancelText}>Cancel Editing</Text>
           </Pressable>
         )}
-
         {categories.map((category) => (
           <View style={styles.listItem} key={category.id}>
             <Text style={styles.itemName}>{category.name}</Text>
@@ -239,7 +233,6 @@ const saveFoodItem = async () => {
             </View>
           </View>
         ))}
-
         <Text style={styles.heading}>Food Items</Text>
         <TextInput style={styles.input}
           placeholder="Food name"
@@ -281,8 +274,7 @@ const saveFoodItem = async () => {
           value={imageUrl}
           onChangeText={setImageUrl}/>
 
-        <Pressable
-          style={styles.availabilityButton}
+        <Pressable style={styles.availabilityButton}
           onPress={() => setAvailable(!available)}>
           <Text style={styles.availabilityText}>
             Availability: {available ? "Available" : "Unavailable"} (tap to change)

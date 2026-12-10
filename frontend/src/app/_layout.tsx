@@ -16,6 +16,7 @@ export default function RootLayout() {
         <Stack.Screen name="checkout" />
         <Stack.Screen name="payment-callback" />
         <Stack.Screen name="admin-menu" />
+        <Stack.Screen name="admin-orders" />
       </Stack>
     </Provider>
   );
