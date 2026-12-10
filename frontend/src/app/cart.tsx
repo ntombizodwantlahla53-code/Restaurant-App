@@ -56,8 +56,7 @@ export default function Cart() {
           <View>
             <Text style={styles.message}>Your cart is empty.</Text>
 
-            <Pressable
-              style={styles.button}
+            <Pressable style={styles.button}
               onPress={() => router.replace("/home")}>
               <Text style={styles.buttonText}>Browse Menu</Text>
             </Pressable>
@@ -66,8 +65,7 @@ export default function Cart() {
         {items.map((item) => (
           <View key={item.cart_item_id} style={styles.itemCard}>
             {item.image_url ? (
-              <Image
-                source={{ uri: item.image_url }}
+              <Image source={{ uri: item.image_url }}
                 style={styles.foodImage}/>
             ) : (
               <View style={styles.imagePlaceholder}>
@@ -75,30 +73,30 @@ export default function Cart() {
               </View>
             )}
 
-           <View style={styles.itemDetails}>
+            <View style={styles.itemDetails}>
               <Text style={styles.foodName}>{item.name}</Text>
               <Text style={styles.price}>
                 R {Number(item.unit_price).toFixed(2)} each
               </Text>
 
               {item.options?.map((option, index) => (
-                <Text key={`${option.id}-${index}`} style={styles.option}>
+                <Text key={`${option.id}-${index}`}
+                  style={styles.option}>
                   {option.name}
-                  {!option.included && ` (+R ${Number(option.price).toFixed(2)})`}
+                  {!option.included &&
+                    ` (+R ${Number(option.price).toFixed(2)})`}
                 </Text>
               ))}
 
               <View style={styles.quantityContainer}>
-                <Pressable
-                  style={styles.quantityButton}
+                <Pressable style={styles.quantityButton}
                   onPress={() =>
                     changeQuantity(item.cart_item_id, item.quantity - 1)
                   }>
                   <Text style={styles.quantityButtonText}>-</Text>
                 </Pressable>
                 <Text style={styles.quantity}>{item.quantity}</Text>
-                <Pressable
-                  style={styles.quantityButton}
+                <Pressable style={styles.quantityButton}
                   onPress={() =>
                     changeQuantity(item.cart_item_id, item.quantity + 1)
                   }>
@@ -130,6 +128,11 @@ export default function Cart() {
             <Pressable style={styles.button}
               onPress={() => router.push("/home")}>
               <Text style={styles.buttonText}>Continue Shopping</Text>
+            </Pressable>
+
+            <Pressable style={styles.checkoutButton}
+              onPress={() => router.push("/checkout")}>
+              <Text style={styles.buttonText}>Proceed to Checkout</Text>
             </Pressable>
           </View>
         )}
@@ -250,6 +253,13 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 8,
     alignItems: "center"
+  },
+  checkoutButton: {
+    backgroundColor: "#0B132B",
+    padding: 14,
+    borderRadius: 8,
+    alignItems: "center",
+    marginTop: 12
   },
   buttonText: {
     color: "#FFFFFF",

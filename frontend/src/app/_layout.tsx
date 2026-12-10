@@ -13,6 +13,8 @@ export default function RootLayout() {
         <Stack.Screen name="profile" />
         <Stack.Screen name="food-Item" />
         <Stack.Screen name="cart" />
+        <Stack.Screen name="checkout" />
+        <Stack.Screen name="payment-callback" />
         <Stack.Screen name="admin-menu" />
       </Stack>
     </Provider>
